@@ -300,12 +300,22 @@ int main(int argc, char *argv[]) {
                 break;
             case '4': {
                 printf("\nLaunching dedicated Desktop GUI App...\n");
-                if (GetFileAttributesA("c_midterm_arena.html") != INVALID_FILE_ATTRIBUTES) {
-                    system("powershell -Command \"Start-Process msedge.exe -ArgumentList '--app=\"file:///' + (Get-Location).Path.Replace('\\', '/') + '/c_midterm_arena.html\"'\"");
-                } else if (GetFileAttributesA("index.html") != INVALID_FILE_ATTRIBUTES) {
-                    system("powershell -Command \"Start-Process msedge.exe -ArgumentList '--app=\"file:///' + (Get-Location).Path.Replace('\\', '/') + '/index.html\"'\"");
-                } else {
-                    system("powershell -Command \"Start-Process msedge.exe -ArgumentList '--app=https://lunizura.github.io/c-midterm-arena/'\"");
+                {
+                    // Open via ShellExecute with the URL as a single argument:
+                    // no PowerShell command string, so a CWD containing quotes
+                    // cannot break out into command execution (audit C-L2).
+                    char url[MAX_PATH + 128];
+                    char cwd[MAX_PATH];
+                    if ((GetFileAttributesA("c_midterm_arena.html") != INVALID_FILE_ATTRIBUTES ||
+                         GetFileAttributesA("index.html") != INVALID_FILE_ATTRIBUTES) &&
+                        GetCurrentDirectoryA(sizeof(cwd), cwd)) {
+                        const char *page = GetFileAttributesA("c_midterm_arena.html") != INVALID_FILE_ATTRIBUTES
+                                               ? "c_midterm_arena.html" : "index.html";
+                        snprintf(url, sizeof(url), "file:///%s\\%s", cwd, page);
+                    } else {
+                        snprintf(url, sizeof(url), "https://lunizura.github.io/c-midterm-arena/");
+                    }
+                    ShellExecuteA(NULL, "open", url, NULL, NULL, SW_SHOWNORMAL);
                 }
                 Sleep(1000);
                 break;

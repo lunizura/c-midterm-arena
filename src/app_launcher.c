@@ -43,9 +43,20 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         }
     }
 
-    // Try launching Microsoft Edge in standalone PWA / App Mode (no URL bar, no tabs)
-    char cmdLine[1024];
-    snprintf(cmdLine, sizeof(cmdLine), "msedge.exe --app=\"%s\"", targetUrl);
+    // Launch Microsoft Edge in standalone PWA / App Mode (no URL bar, no tabs).
+    // Resolve Edge by absolute install path only: a bare "msedge.exe" would
+    // follow the Windows search order and could run a planted binary beside
+    // this launcher or in the CWD (audit C-L2).
+    char edgePath[MAX_PATH];
+    const char *pf86 = getenv("ProgramFiles(x86)");
+    const char *pf = getenv("ProgramFiles");
+    snprintf(edgePath, sizeof(edgePath), "%s\\Microsoft\\Edge\\Application\\msedge.exe",
+             pf86 ? pf86 : "C:\\Program Files (x86)");
+    if (GetFileAttributesA(edgePath) == INVALID_FILE_ATTRIBUTES && pf) {
+        snprintf(edgePath, sizeof(edgePath), "%s\\Microsoft\\Edge\\Application\\msedge.exe", pf);
+    }
+    char cmdLine[1280];
+    snprintf(cmdLine, sizeof(cmdLine), "\"%s\" --app=\"%s\"", edgePath, targetUrl);
 
     STARTUPINFOA si;
     PROCESS_INFORMATION pi;
@@ -53,7 +64,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     si.cb = sizeof(si);
     ZeroMemory(&pi, sizeof(pi));
 
-    if (CreateProcessA(NULL, cmdLine, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
+    if (GetFileAttributesA(edgePath) != INVALID_FILE_ATTRIBUTES &&
+        CreateProcessA(edgePath, cmdLine, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) {
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
         return 0;

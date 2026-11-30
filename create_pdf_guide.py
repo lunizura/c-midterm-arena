@@ -886,9 +886,11 @@ print(f"Generated HTML source at: {html_path}")
 desktop_pdf = os.path.expanduser(r"~\Desktop\C_Midterm_Survival_Guide.pdf")
 local_pdf = os.path.abspath("C_Midterm_Survival_Guide.pdf")
 
-edge_path = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+_pf86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+_pf = os.environ.get("ProgramFiles", r"C:\Program Files")
+edge_path = os.path.join(_pf86, "Microsoft", "Edge", "Application", "msedge.exe")
 if not os.path.exists(edge_path):
-    edge_path = r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"
+    edge_path = os.path.join(_pf, "Microsoft", "Edge", "Application", "msedge.exe")
 
 print(f"Using Edge binary at: {edge_path}")
 
@@ -908,12 +910,14 @@ if res.returncode != 0:
     print("Error during PDF compilation:", res.stderr)
     sys.exit(1)
 
-# 4. Copy to Desktop
-import shutil
-shutil.copy2(local_pdf, desktop_pdf)
-print(f"Successfully generated PDF Cheat Sheet at:")
-print(f"  [1] Desktop: {desktop_pdf}")
-print(f"  [2] Project: {local_pdf}")
+# 4. Copy to Desktop only when explicitly requested (no surprise writes
+# outside the project dir): set COPY_TO_DESKTOP=1.
+print("Successfully generated PDF Cheat Sheet at:")
+print(f"  Project: {local_pdf}")
+if os.environ.get("COPY_TO_DESKTOP") == "1":
+    import shutil
+    shutil.copy2(local_pdf, desktop_pdf)
+    print(f"  Desktop: {desktop_pdf}")
 
 # 5. Verify PDF with pypdf
 import pypdf

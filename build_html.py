@@ -12,7 +12,7 @@ load_part1(add_q)
 load_part2(add_q)
 load_part3(add_q)
 
-questions_json = json.dumps(questions, indent=2)
+questions_json = json.dumps(questions, indent=2).replace('</', '<\\/')  # no </script> breakout
 
 html_template = """<!DOCTYPE html>
 <html lang="en">
