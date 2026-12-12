@@ -25,7 +25,7 @@ This repository comes with **two complete editions**:
 |---|---|---|
 | **🖥️ Desktop Window App** (`c_arena_desktop.exe`) | Native C Windows GUI Launcher + Cyber-Glass Engine | Translucent frosted glass, 60fps canvas particles, mechanical keyboard sound effects, interactive memory diagrams, and zero browser tabs/URL bars. |
 | **⚡ Terminal CLI Edition** (`c_arena_cli.exe`) | 100% Pure C (`<stdio.h>`, `<windows.h>`) | ANSI color escape syntax highlighting, interactive line-by-line terminal debugger stepper, and hardware audio chimes via `Beep()`. |
-| **🌐 Standalone Web Edition** (`c_midterm_arena.html`) | Single-file HTML5/CSS/JS (523 KB) | 100% offline, zero install, shareable via WhatsApp/Discord or hostable on GitHub Pages. |
+| **🌐 Standalone Web Edition** (`index.html`) | Single-file HTML5/CSS/JS (523 KB) | 100% offline, zero install, shareable via WhatsApp/Discord or hostable on GitHub Pages. |
 
 ---
 
@@ -105,7 +105,7 @@ python tests/run_all_tests.py
 * **Tier 1 — Question Schema & Pedagogy**: Verifies schema fields, distractor rationale, and balanced 25% key distributions (25 A / 25 B / 25 C / 25 D).
 * **Tier 2 — C Snippet GCC Compilation**: Compiles and verifies all non-error C snippets with GCC.
 * **Tier 3 — Asset Build Pipeline**: Validates that `build_html.py` generates web assets cleanly with exit code 0.
-* **Tier 4 — Deliverable Integrity & UX**: Audits `c_midterm_arena.html` and `index.html` for escape safety, shortcut bindings, and UI state integrity.
+* **Tier 4 — Deliverable Integrity & UX**: Audits `index.html` for escape safety, shortcut bindings, and UI state integrity.
 
 ---
 
